@@ -450,6 +450,18 @@ test('a subtree folds under its row, which stays, and Collapse all folds every t
   await ui.unmount()
 })
 
+test('the tree controls wrap onto more lines in a narrow pane', async ($, on) => {
+  quiet(on)
+  for (const surface of ['terminal', 'vscode'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    const controls = await ui.find({ key: 'tree-controls' })
+    expect(controls?.props.flexWrap).toBe('wrap')
+    expect(controls?.props.columnGap).toBe(2)
+    expect(await ui.find({ key: 'toggle-done' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
 test('Expand open folds finished branches and opens the ones with work left', async ($, on) => {
   quiet(on)
   await run($, [

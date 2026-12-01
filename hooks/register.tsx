@@ -1605,7 +1605,7 @@ export const register: Register = on => {
             <Text>○ {count(tree, 'open')} open</Text>
             <Text color="success">✓ {count(tree, 'done')} done</Text>
           </Box>
-          <Box flexDirection="row" gap={2}>
+          <Box key="tree-controls" flexDirection="row" columnGap={2} flexWrap="wrap">
             <Button
               key="auto-compact"
               plain
