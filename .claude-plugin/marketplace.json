@@ -1,0 +1,13 @@
+{
+  "name": "claude-conversation-pane",
+  "owner": {
+    "name": "BeatLink"
+  },
+  "plugins": [
+    {
+      "name": "conversation",
+      "source": "./"
+    }
+  ],
+  "description": "The Conversation pane plugin for Claude Code"
+}
