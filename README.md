@@ -3,6 +3,8 @@
 A Claude Code plugin that keeps a **Conversation pane** open beside the chat: a live task tree Claude
 maintains, its open decisions, notes, usage limits, and pickers for how Claude should work.
 
+![The Conversation pane in a terminal session, showing a sample task tree, an open decision, notes and usage bars](docs/pane.png)
+
 ## Install
 
 At the prompt of a Claude Code terminal session:
