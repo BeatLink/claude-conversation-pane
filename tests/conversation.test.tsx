@@ -226,6 +226,39 @@ test('the pane is saved to the store and restored into an empty pane', async ($,
   await ui.unmount()
 })
 
+test('a usage reading before session.start keeps the saved pane and adds its decision', async ($, on) => {
+  quiet(on, 's3')
+  on('command.register', () => ({ value: undefined }))
+  on('tool.register', () => ({ value: undefined }))
+  const saved = {
+    tasks: {
+      items: [{ id: 'a', parent: null, kind: 'task', title: 'Kept', description: '', status: 'open', note: '', options: [] }],
+      roots: 1,
+      counters: {},
+    },
+    expanded: [],
+    showDone: true,
+    mode: 'careful',
+    phase: 'act',
+  }
+  const kv: Record<string, unknown> = { 'session:s3': saved, saved: ['s3'] }
+  shared_store(on, kv)
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('session.measure', () => ({ changed: ['rateLimits'] }) as never)
+  mock.clock(on, { now: Date.parse('2026-12-01T10:00:00Z') })
+  mock.session(on)
+  const windows = [{ kind: 'seven_day', percentUsed: 92, resetsAt: '2026-12-05T00:00:00Z' }]
+  on('session.usage', () => ({ value: { startedAt: 0, context: {}, rateLimits: windows } }))
+
+  await $.session.measure({ context: {}, rateLimits: windows, changed: ['rateLimits'] } as never)
+  await $.session.start({ cwd: '/', surface: 'vscode', isInteractive: true } as never)
+
+  const pane = await run($, [])
+  expect(pane).toMatch(/a \[open\] Kept/)
+  expect(pane).toMatch(/b \[decision, waiting\] Weekly usage at 92%/)
+  expect(JSON.stringify(kv['session:s3'])).toMatch(/Kept/)
+})
+
 test('every change is saved under the session id', async ($, on) => {
   quiet(on, 's2')
   const store: Record<string, unknown> = {}
