@@ -1,6 +1,6 @@
 {
   "name": "conversation",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "The Conversation pane: a live task tree with ids, open decisions, and Phase and Mode pickers with their rules and guards",
   "license": "GPL-3.0-or-later",
   "types": "./types/index.d.ts"

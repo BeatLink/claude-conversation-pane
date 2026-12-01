@@ -198,6 +198,18 @@ async function save($: EngineInterface): Promise<void> {
   await $.store.set(INDEX, kept.slice(-KEEP))
 }
 
+// One restore attempt per session, awaited by whatever may write the tree
+// first: a usage reading can arrive before session.start, and a tree it
+// filled would skip the restore and be saved over the stored one
+const restoring = new Map<string, Promise<boolean>>()
+
+async function restore_once($: EngineInterface): Promise<boolean> {
+  const id = await $.session.id()
+  const pending = restoring.get(id) ?? restore($)
+  restoring.set(id, pending)
+  return pending
+}
+
 // Fills an empty pane from the store; answers whether anything came back
 async function restore($: EngineInterface): Promise<boolean> {
   if ((await read($, tasks)).items.length > 0) {
@@ -1313,7 +1325,7 @@ export const register: Register = on => {
       description: 'Show or set the work mode (careful, prototype) or phase (plan, act, review, finalize)',
     })
     await $.tool.register({ name: TOOL, description: TOOL_DESCRIPTION, inputSchema: TOOL_SCHEMA, isDeferred: false })
-    await restore($)
+    await restore_once($)
     void $.ui.open({ id: PANE, title: 'Conversation' })
     $.clock.every(POLL_MS, () => void poll_prs($))
 
@@ -1338,6 +1350,7 @@ export const register: Register = on => {
   })
 
   on('session.measure', async ($, e, next) => {
+    await restore_once($)
     await take_usage($, e.rateLimits)
     return next(e)
   })
